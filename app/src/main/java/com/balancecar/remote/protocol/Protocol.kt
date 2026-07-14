@@ -51,6 +51,8 @@ class ProtocolCodec {
 
     fun cancelJump(): ByteArray = frame(sequence(), "JUMP", "CANCEL")
 
+    fun resetAccelerationExtrema(): ByteArray = frame(sequence(), "IMU", "RESET_G_EXTREMA")
+
     fun getAllParameters(): ByteArray = frame(sequence(), "PARAM", "GET", "ALL")
 
     fun getParameter(key: String): ByteArray = frame(sequence(), "PARAM", "GET", checkedToken(key))
@@ -114,7 +116,8 @@ class ProtocolCodec {
             lineErrorPixels = (fields["l"] ?: fields["line"])?.toIntOrNull(),
             lineConfidence = (fields["f"] ?: fields["conf"])?.toIntOrNull(),
             trackingTurnTarget = (fields["u"] ?: fields["ta"])?.toIntOrNull(),
-            accelerationMagnitudeG = fields["g"]?.toFloatOrNull(),
+            accelerationMinG = fields["gn"]?.toFloatOrNull(),
+            accelerationMaxG = fields["gx"]?.toFloatOrNull(),
             jumpState = fields["j"]?.toIntOrNull(),
             raw = raw,
         )

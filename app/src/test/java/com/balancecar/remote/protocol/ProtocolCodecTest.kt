@@ -30,6 +30,14 @@ class ProtocolCodecTest {
     }
 
     @Test
+    fun encodesAccelerationExtremaReset() {
+        assertTrue(
+            codec.resetAccelerationExtrema().decodeToString()
+                .matches(Regex("V1\\|\\d+\\|IMU\\|RESET_G_EXTREMA")),
+        )
+    }
+
+    @Test
     fun parsesAck() {
         val frame = codec.parse("V1|7|ACK|OK|applied") as IncomingFrame.Ack
         assertEquals(7, frame.sequence)
@@ -60,14 +68,15 @@ class ProtocolCodecTest {
     @Test
     fun parsesCompactVisualTelemetry() {
         val frame = codec.parse(
-            "V1|0|TEL|p=1.25;s=250;b=11.7;a=120;c=-118;r=1;q=1;n=42;t=1;l=-21;f=88;u=60;g=0.245;j=2",
+            "V1|0|TEL|p=1.25;s=250;b=11.7;a=120;c=-118;r=1;q=1;n=42;t=1;l=-21;f=88;u=60;gn=0.245;gx=2.731;j=2",
         ) as IncomingFrame.TelemetryFrame
         assertTrue(frame.telemetry.cameraDataValid == true)
         assertEquals(42, frame.telemetry.cameraSequence)
         assertTrue(frame.telemetry.trackingActive == true)
         assertEquals(-21, frame.telemetry.lineErrorPixels)
         assertEquals(88, frame.telemetry.lineConfidence)
-        assertEquals(0.245f, frame.telemetry.accelerationMagnitudeG)
+        assertEquals(0.245f, frame.telemetry.accelerationMinG)
+        assertEquals(2.731f, frame.telemetry.accelerationMaxG)
         assertEquals(2, frame.telemetry.jumpState)
     }
 

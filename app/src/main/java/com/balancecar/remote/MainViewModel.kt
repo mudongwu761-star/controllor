@@ -84,6 +84,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun cancelJump() = send(codec.cancelJump())
 
+    fun resetAccelerationExtrema() = send(codec.resetAccelerationExtrema())
+
     fun emergencyDisarm() {
         // 先发送当前固件也能识别的 stop，再发送 V1 断使能请求。
         ble.send(codec.legacyDrive(DriveCommand.STOP), priority = true)

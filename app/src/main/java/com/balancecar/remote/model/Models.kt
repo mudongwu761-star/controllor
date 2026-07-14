@@ -41,7 +41,8 @@ data class Telemetry(
     val lineErrorPixels: Int? = null,
     val lineConfidence: Int? = null,
     val trackingTurnTarget: Int? = null,
-    val accelerationMagnitudeG: Float? = null,
+    val accelerationMinG: Float? = null,
+    val accelerationMaxG: Float? = null,
     val jumpState: Int? = null,
     val raw: String = "",
 )

@@ -146,6 +146,7 @@ fun BalanceCarApp(viewModel: MainViewModel, onScanRequest: () -> Unit) {
                     onArm = viewModel::arm,
                     onPrepareJump = viewModel::prepareJump,
                     onCancelJump = viewModel::cancelJump,
+                    onResetAccelerationExtrema = viewModel::resetAccelerationExtrema,
                     onEmergencyDisarm = viewModel::emergencyDisarm,
                 )
                 AppPage.PARAMETERS -> ParametersPage(
@@ -195,6 +196,7 @@ private fun ControlPage(
     onArm: () -> Unit,
     onPrepareJump: () -> Unit,
     onCancelJump: () -> Unit,
+    onResetAccelerationExtrema: () -> Unit,
     onEmergencyDisarm: () -> Unit,
 ) {
     val ready = connectionState == ConnectionState.READY
@@ -203,7 +205,7 @@ private fun ControlPage(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         if (!ready) DeviceConnectionCard(connectionState, devices, onScan, onConnect)
-        else TelemetryCard(telemetry)
+        else TelemetryCard(telemetry, onResetAccelerationExtrema)
 
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(
@@ -351,7 +353,7 @@ private fun DirectionButton(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TelemetryCard(telemetry: Telemetry) {
+private fun TelemetryCard(telemetry: Telemetry, onResetAccelerationExtrema: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("实时状态", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -368,8 +370,14 @@ private fun TelemetryCard(telemetry: Telemetry) {
                 StatusValue("线偏差", telemetry.lineErrorPixels?.let { "$it px" } ?: "--")
                 StatusValue("线置信度", telemetry.lineConfidence?.let { "$it%" } ?: "--")
                 StatusValue("循迹转向", telemetry.trackingTurnTarget?.toString() ?: "--")
-                StatusValue("总加速度", telemetry.accelerationMagnitudeG?.let { "%.3f g".format(it) } ?: "--")
+                StatusValue("最小 G 值", telemetry.accelerationMinG?.let { "%.3f g".format(it) } ?: "--")
+                StatusValue("最大 G 值", telemetry.accelerationMaxG?.let { "%.3f g".format(it) } ?: "--")
                 StatusValue("跳台状态", telemetry.jumpState.toJumpStateLabel())
+            }
+            OutlinedButton(onClick = onResetAccelerationExtrema) {
+                Icon(Icons.Default.Refresh, contentDescription = null)
+                Spacer(Modifier.width(5.dp))
+                Text("清零 G 值统计")
             }
         }
     }

@@ -60,6 +60,7 @@ V1|sequence|category|operation|field...
 | `V1\|<seq>\|SYS\|PING` | 500 ms 心跳 | 刷新连接看门狗，不改变运动目标 | 可省略 |
 | `V1\|<seq>\|JUMP\|PREPARE` | 手动测试/未来元素检测器 | 进入跳台准备态并持续保存最新轮速和 PWM | 是 |
 | `V1\|<seq>\|JUMP\|CANCEL` | 取消准备 | 仅在尚未离地的 PREPARED 状态返回正常态 | 是 |
+| `V1\|<seq>\|IMU\|RESET_G_EXTREMA` | APP清零按钮 | 清空累计最小/最大 G 值，下一次控制采样重新开始统计 | 是 |
 | `V1\|<seq>\|PARAM\|GET\|ALL` | 读取全部 | 每个参数各返回一条 VALUE | 最后返回 ACK |
 | `V1\|<seq>\|PARAM\|GET\|<key>` | 读取单项 | 返回指定参数 VALUE | 错误时 ACK ERR |
 | `V1\|<seq>\|PARAM\|SET\|<key>\|<value>` | 发送参数 | 校验范围并更新运行值；需要 SAVE 才写入 NVS | 是 |
@@ -79,7 +80,7 @@ V1|42|PARAM|SET|balance.kp|36.5
 | `V1\|<seq>\|ACK\|OK\|<message>` | 请求成功 | 显示成功信息 |
 | `V1\|<seq>\|ACK\|ERR\|<reason>` | 请求失败 | 显示拒绝原因，不更新确认值 |
 | `V1\|<seq>\|PARAM\|VALUE\|<key>\|<value>` | 参数回读 | 更新输入框和“车端值” |
-| `V1\|0\|TEL\|p=<f>;s=<f>;b=<f>;a=<i>;c=<i>;r=<0/1>;t=<0/1>;l=<i>;f=<u>;u=<i>;g=<f>;j=<i>` | 周期遥测 | `g` 是三轴总加速度；`j` 是跳台状态 0~4 |
+| `V1\|0\|TEL\|p=<f>;s=<f>;b=<f>;a=<i>;c=<i>;r=<0/1>;t=<0/1>;l=<i>;f=<u>;u=<i>;gn=<f>;gx=<f>;j=<i>` | 周期遥测 | `gn/gx` 是清零后累计的最小/最大总加速度；`j` 是跳台状态 0~4 |
 
 推荐错误原因使用稳定短码，后面可附文字，例如：
 
@@ -99,7 +100,7 @@ V1|42|PARAM|SET|balance.kp|36.5
 V1|42|ACK|OK|applied
 V1|43|ACK|ERR|OUT_OF_RANGE
 V1|44|PARAM|VALUE|balance.kp|36.5
-V1|0|TEL|p=0.42;s=1.5;b=11.7;a=183;c=179;r=1;t=1;l=-6;f=88;u=60;g=1.003;j=0
+V1|0|TEL|p=0.42;s=1.5;b=11.7;a=183;c=179;r=1;t=1;l=-6;f=88;u=60;gn=0.238;gx=2.714;j=0
 ```
 
 ## 6. 参数键表
